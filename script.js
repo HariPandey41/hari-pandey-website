@@ -18,6 +18,148 @@ function updateClock(){
 updateClock();
 setInterval(updateClock, 1000);
 
+// Live Systems Pulse: public, no-secret data for Sitapaila, Kathmandu.
+(function liveSystemsPulse(){
+  const pulseStatus = document.getElementById('pulseStatus');
+  const pulseStatusDot = document.getElementById('pulseStatusDot');
+  const pulseUpdated = document.getElementById('pulseUpdated');
+  const pulseRefresh = document.getElementById('pulseRefresh');
+  const pulseConnection = document.querySelector('.live-connection');
+  const weatherTitle = document.getElementById('weather-title');
+  const weatherGlyph = document.getElementById('weatherGlyph');
+  const weatherTemperature = document.getElementById('weatherTemperature');
+  const weatherFeels = document.getElementById('weatherFeels');
+  const weatherHumidity = document.getElementById('weatherHumidity');
+  const weatherWind = document.getElementById('weatherWind');
+  const weatherRain = document.getElementById('weatherRain');
+  const weatherNote = document.getElementById('weatherNote');
+  const githubRepos = document.getElementById('githubRepos');
+  const githubFollowers = document.getElementById('githubFollowers');
+  const githubFollowing = document.getElementById('githubFollowing');
+  const repoList = document.getElementById('repoList');
+  if(!pulseStatus || !weatherTitle || !repoList) return;
+
+  const location = {latitude:27.732864, longitude:85.24719, label:'Sitapaila, Kathmandu'};
+  const weatherUrl = new URL('https://api.open-meteo.com/v1/forecast');
+  weatherUrl.search = new URLSearchParams({
+    latitude:location.latitude,
+    longitude:location.longitude,
+    current:'temperature_2m,relative_humidity_2m,apparent_temperature,wind_speed_10m,precipitation,weather_code,is_day',
+    timezone:'Asia/Kathmandu'
+  });
+  const githubProfileUrl = 'https://api.github.com/users/HariPandey41';
+  const githubReposUrl = 'https://api.github.com/users/HariPandey41/repos?per_page=4&sort=updated&direction=desc';
+  const cachePrefix = 'hari-pulse-';
+  const weatherMaxAge = 10 * 60 * 1000;
+  const githubMaxAge = 30 * 60 * 1000;
+  const weatherLabels = {
+    0:'Clear sky',1:'Mainly clear',2:'Partly cloudy',3:'Overcast',45:'Foggy',48:'Rime fog',
+    51:'Light drizzle',53:'Drizzle',55:'Dense drizzle',56:'Freezing drizzle',57:'Heavy freezing drizzle',
+    61:'Light rain',63:'Rain',65:'Heavy rain',66:'Freezing rain',67:'Heavy freezing rain',
+    71:'Light snow',73:'Snowfall',75:'Heavy snowfall',77:'Snow grains',80:'Light showers',
+    81:'Showers',82:'Heavy showers',85:'Snow showers',86:'Heavy snow showers',95:'Thunderstorm',
+    96:'Thunderstorm with hail',99:'Thunderstorm with heavy hail'
+  };
+  const weatherGlyphs = {0:'☼',1:'◌',2:'◒',3:'◉',45:'≋',48:'≋',51:'∿',53:'∿',55:'∿',61:'∿',63:'∿',65:'∿',80:'∿',81:'∿',82:'∿',95:'ϟ'};
+
+  function readCache(key){
+    try{
+      const value = JSON.parse(localStorage.getItem(cachePrefix + key));
+      return value && value.data ? value : null;
+    }catch(error){ return null; }
+  }
+  function writeCache(key,data){
+    try{ localStorage.setItem(cachePrefix + key, JSON.stringify({savedAt:Date.now(),data})); }catch(error){}
+  }
+  async function fetchCached(url,key,maxAge,force){
+    const cached = readCache(key);
+    if(!force && cached && Date.now() - cached.savedAt < maxAge) return cached.data;
+    try{
+      const response = await fetch(url,{headers:{Accept:'application/json'}});
+      if(!response.ok) throw new Error(`HTTP ${response.status}`);
+      const data = await response.json();
+      writeCache(key,data);
+      return data;
+    }catch(error){
+      if(cached) return cached.data;
+      throw error;
+    }
+  }
+  function setPulseStatus(label,isError=false){
+    pulseStatus.textContent = label;
+    pulseConnection.classList.toggle('is-error',isError);
+    pulseStatusDot.setAttribute('aria-label',isError ? 'Data connection degraded' : 'Data connection active');
+  }
+  function formatNumber(value,digits=0){
+    return Number.isFinite(Number(value)) ? Number(value).toFixed(digits) : '--';
+  }
+  function weatherLabel(code){ return weatherLabels[code] || 'Conditions available'; }
+  function weatherGlyphFor(code,isDay){
+    if(Number(code) === 0) return isDay ? '☼' : '◐';
+    return weatherGlyphs[code] || '◌';
+  }
+  function formatRelativeDate(dateString){
+    if(!dateString) return 'recently';
+    const age = Math.max(0,Date.now() - new Date(dateString).getTime());
+    const minutes = Math.floor(age / 60000);
+    if(minutes < 1) return 'just now';
+    if(minutes < 60) return `${minutes}m ago`;
+    const hours = Math.floor(minutes / 60);
+    if(hours < 24) return `${hours}h ago`;
+    return `${Math.floor(hours / 24)}d ago`;
+  }
+  function escapeHtml(value){
+    return String(value ?? '').replace(/[&<>'"]/g, character => ({'&':'&amp;','<':'&lt;','>':'&gt;',"'":'&#39;','\"':'&quot;'}[character]));
+  }
+  function renderWeather(data){
+    const current = data.current || {};
+    const code = Number(current.weather_code);
+    const isDay = Number(current.is_day) === 1;
+    weatherTitle.textContent = weatherLabel(code);
+    weatherGlyph.textContent = weatherGlyphFor(code,isDay);
+    weatherTemperature.textContent = `${formatNumber(current.temperature_2m)}°C`;
+    weatherFeels.textContent = `Feels like ${formatNumber(current.apparent_temperature)}°C`;
+    weatherHumidity.textContent = `${formatNumber(current.relative_humidity_2m)}%`;
+    weatherWind.textContent = `${formatNumber(current.wind_speed_10m,1)} km/h`;
+    weatherRain.textContent = `${formatNumber(current.precipitation,1)} mm`;
+    weatherNote.textContent = `Current conditions · ${location.label} · ${data.timezone_abbreviation || 'NPT'}`;
+  }
+  function renderGithub(profile,repositories){
+    githubRepos.textContent = profile.public_repos ?? '--';
+    githubFollowers.textContent = profile.followers ?? '--';
+    githubFollowing.textContent = profile.following ?? '--';
+    const visibleRepos = Array.isArray(repositories) ? repositories.filter(repo => !repo.fork).slice(0,3) : [];
+    repoList.innerHTML = visibleRepos.length ? visibleRepos.map(repo => `<a class="repo-item" href="${escapeHtml(repo.html_url)}" target="_blank" rel="noopener"><strong>${escapeHtml(repo.name)}</strong><span>${escapeHtml(repo.language || 'public build')} · ${formatRelativeDate(repo.updated_at)}</span></a>`).join('') : '<div class="repo-placeholder">No public builds to display yet.</div>';
+  }
+  async function loadPulse(force=false){
+    pulseRefresh.disabled = true;
+    pulseRefresh.classList.add('is-loading');
+    setPulseStatus('syncing');
+    const results = await Promise.allSettled([
+      fetchCached(weatherUrl.toString(),'weather',weatherMaxAge,force),
+      fetchCached(githubProfileUrl,'github-profile',githubMaxAge,force),
+      fetchCached(githubReposUrl,'github-repos',githubMaxAge,force)
+    ]);
+    const weatherResult = results[0];
+    const profileResult = results[1];
+    const repositoriesResult = results[2];
+    const errors = [];
+    if(weatherResult.status === 'fulfilled') renderWeather(weatherResult.value);
+    else { errors.push('weather'); weatherTitle.textContent = 'Signal unavailable'; weatherNote.textContent = 'Weather data is temporarily offline. Try refresh shortly.'; }
+    if(profileResult.status === 'fulfilled' && repositoriesResult.status === 'fulfilled') renderGithub(profileResult.value,repositoriesResult.value);
+    else { errors.push('github'); repoList.innerHTML = '<div class="repo-placeholder">Build activity is temporarily unavailable.</div>'; }
+    const parts = new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Kathmandu',hour:'2-digit',minute:'2-digit',hour12:false}).formatToParts(new Date());
+    const get = type => parts.find(part => part.type === type)?.value || '--';
+    pulseUpdated.textContent = `${get('hour')}:${get('minute')} NPT`;
+    setPulseStatus(errors.length ? 'degraded' : 'live',Boolean(errors.length));
+    pulseRefresh.disabled = false;
+    pulseRefresh.classList.remove('is-loading');
+  }
+  pulseRefresh.addEventListener('click',() => loadPulse(true));
+  loadPulse();
+  setInterval(() => loadPulse(false),30 * 60 * 1000);
+})();
+
 // Theme preference with a small, persistent control.
 const themeToggle = document.getElementById('themeToggle');
 const storedTheme = localStorage.getItem('hari-theme');
