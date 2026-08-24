@@ -25,7 +25,6 @@
       <button class="icon-button theme-toggle" id="themeToggle" type="button" aria-label="Switch to light theme" aria-pressed="false"><span class="theme-icon">◐</span></button>
       <button class="nav-toggle" id="navToggle" type="button" aria-label="Open navigation" aria-expanded="false"><span></span><span></span><span></span></button>
       <ul class="nav-links" id="navLinks">
-        <li><a class="nav-link" href="#pulse" data-section="pulse"><span>00</span>Pulse</a></li>
         <li><a class="nav-link active" href="#about" data-section="about"><span>01</span>About</a></li>
         <li><a class="nav-link" href="#experience" data-section="experience"><span>02</span>Experience</a></li>
         <li><a class="nav-link" href="#capabilities" data-section="capabilities"><span>03</span>Capabilities</a></li>
@@ -70,37 +69,6 @@
       <div class="metric"><strong class="count" data-count="4">0</strong><small>roles across 3 institutions</small></div>
       <div class="metric"><strong class="count" data-count="1">0</strong><small>merger led through</small></div>
       <div class="metric"><strong class="count" data-count="100">0</strong><span class="metric-suffix">%</span><small>compliance-first focus</small></div>
-    </section>
-
-    <section class="live-section" id="pulse" aria-labelledby="pulse-title">
-      <div class="section-shell">
-        <div class="section-heading live-heading reveal">
-          <span class="section-index">00</span>
-          <div><p class="kicker">Live systems pulse</p><h2 id="pulse-title">Signals from the place I work.</h2></div>
-          <div class="live-heading-meta"><span class="live-connection"><i id="pulseStatusDot"></i><span id="pulseStatus">connecting</span></span><time id="pulseUpdated">--:-- NPT</time></div>
-        </div>
-        <div class="live-grid">
-          <article class="live-card weather-card reveal" aria-labelledby="weather-title">
-            <div class="live-card-top"><span class="mono-label">/ local conditions</span><button class="refresh-button" id="pulseRefresh" type="button">refresh <span>↻</span></button></div>
-            <div class="live-card-title"><div><p class="live-label">Sitapaila, Kathmandu</p><h3 id="weather-title">Loading conditions</h3></div><span class="weather-glyph" id="weatherGlyph" aria-hidden="true">◌</span></div>
-            <div class="weather-reading"><strong id="weatherTemperature">--°</strong><span id="weatherFeels">Feels like --°C</span></div>
-            <div class="live-detail-grid">
-              <div><span>Humidity</span><strong id="weatherHumidity">--%</strong></div>
-              <div><span>Wind</span><strong id="weatherWind">-- km/h</strong></div>
-              <div><span>Rain now</span><strong id="weatherRain">-- mm</strong></div>
-              <div><span>Data source</span><strong>Open-Meteo</strong></div>
-            </div>
-            <p class="live-note" id="weatherNote">Fetching current conditions for Sitapaila.</p>
-          </article>
-          <article class="live-card github-card reveal" aria-labelledby="github-title">
-            <div class="live-card-top"><span class="mono-label">/ public build activity</span><span class="live-card-mark">GH</span></div>
-            <div class="live-card-title"><div><p class="live-label">HariPandey41</p><h3 id="github-title">Open work, visible signal.</h3></div><span class="github-mark" aria-hidden="true">⌘</span></div>
-            <div class="github-summary"><div><strong id="githubRepos">--</strong><span>public repos</span></div><div><strong id="githubFollowers">--</strong><span>followers</span></div><div><strong id="githubFollowing">--</strong><span>following</span></div></div>
-            <div class="repo-list" id="repoList"><div class="repo-placeholder">Reading the latest public builds…</div></div>
-            <a class="text-link live-link" href="https://github.com/HariPandey41" target="_blank" rel="noopener">Open GitHub profile <span>↗</span></a>
-          </article>
-        </div>
-      </div>
     </section>
 
     <section class="content-section" id="about">
