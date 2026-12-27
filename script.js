@@ -57,7 +57,7 @@
 
   /* ---------- scene set-up ---------- */
   const canvas = $('#field');
-  const lite = !fine || Math.min(screen.width, screen.height) < 760 || (navigator.hardwareConcurrency || 8) <= 4;
+  const lite = !fine || innerWidth < 700 || (navigator.hardwareConcurrency || 8) <= 2;
   root.classList.toggle('lite', lite);
   let field = null;
   try { field = window.SignalField && SignalField.create(canvas, { lite }); } catch (e) { field = null; }
@@ -154,11 +154,13 @@
   // Lock heading words to their final width so lines never re-wrap while letters open up.
   function lockWords() {
     $$('.split').forEach(el => {
-      const done = el.classList.contains('in'); el.style.transition = 'none'; el.classList.add('in');
+      const done = el.classList.contains('in'); el.style.cssText = 'transition:none'; el.classList.add('in');
       const chs = $$('.ch', el); chs.forEach(c => { c.style.transition = 'none'; });
       const fs = parseFloat(getComputedStyle(el).fontSize), ws = $$('.w', el); ws.forEach(w => { w.style.width = ''; });
       const widths = ws.map(w => w.getBoundingClientRect().width / fs);
       ws.forEach((w, i) => { w.style.width = (widths[i] + 0.004).toFixed(3) + 'em'; });
+      // A fixed, contained box keeps each letter's layout work inside its own heading.
+      const box = el.getBoundingClientRect(); el.style.width = Math.ceil(box.width + 1) + 'px'; el.style.height = box.height.toFixed(1) + 'px'; el.style.contain = 'layout size';
       if (!done) el.classList.remove('in');
       void el.offsetWidth; chs.forEach(c => { c.style.transition = ''; });
     });

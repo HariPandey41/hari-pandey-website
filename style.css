@@ -128,7 +128,9 @@ p{text-wrap:pretty}
 .principles{margin-top:clamp(72px,13vh,150px);border-top:1.5px solid var(--line)}
 .principle{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:10px clamp(32px,6vw,110px);align-items:center;padding:clamp(20px,3.4vh,36px) 0;border-bottom:1.5px solid var(--line)}
 .principle h3{font-size:clamp(1.8rem,4.6vw,4.6rem);line-height:1;font-stretch:72%;font-weight:600;white-space:nowrap;transition:font-stretch .7s var(--out),font-weight .7s var(--out),color .3s}
+.principle h3{contain:layout size;height:1em}
 .principle p{color:var(--mut)}
+h1.kin,.footer-name{contain:layout}
 .principle.lit h3{font-stretch:104%;font-weight:800;color:var(--acc)}
 
 .lite .principle h3{transition:color .4s}.lite .principle h3,.lite .principle.lit h3{font-stretch:86%;font-weight:700}
